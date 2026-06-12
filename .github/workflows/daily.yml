@@ -1,0 +1,48 @@
+# Workflow name (shown in GitHub Actions)
+name: Pulse - Daily Summary Bot
+
+# When should the workflow run?
+on:
+  # Run automatically every day at 8:00 AM IST
+  schedule:
+    - cron: "30 2 * * *"
+
+  # Also allow manual execution
+  workflow_dispatch:
+
+# Work to be done
+jobs:
+
+  # Job name (chosen by us)
+  run-pulse:
+
+    # Create a temporary Ubuntu computer
+    runs-on: ubuntu-latest
+
+    # List of tasks
+    steps:
+
+      # Step 1: Download our project files
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Install Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Step 3: Install required libraries
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Step 4: Run our Python bot
+      - name: Run Pulse Bot
+        run: python bot.py
+
+      # Step 5: Save the generated summary
+      - name: Upload summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-summary
+          path: daily_summary.txt
